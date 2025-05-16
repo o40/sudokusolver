@@ -8,6 +8,8 @@
 #include <vector>
 #include <tuple>
 #include <memory>
+#include "method.hpp"
+#include "types.hpp"
 
 class SudokuGridCellRenderer : public wxGridCellRenderer
 {
@@ -38,18 +40,21 @@ private:
     void CreateSudokuGrid();
     void CreateMethodList();
     void SetLayout();
-    void UpdateGrid(const uint16_t *board, const uint16_t *updates);
+    void UpdateGrid(const std::shared_ptr<sudokuBoard_t> board,
+                    const std::shared_ptr<sudokuBoard_t> updates);
 
     void UpdateMethods();
 
-    uint16_t m_board[81];
+    std::shared_ptr<sudokuBoard_t> m_board;
+
+    std::vector<std::shared_ptr<Method>> m_methods;
 
     const int m_gridsize = {9};
     wxGrid *m_grid;
     wxListCtrl *m_methodList;
     wxBoxSizer *m_boxSizer;
 
-    std::vector<std::tuple<std::string, std::shared_ptr<uint16_t[81]>>> m_methods;
+    std::vector<std::tuple<std::string, std::shared_ptr<sudokuBoard_t>>> m_methodResults;
 
 public:
     SudokuFrame();

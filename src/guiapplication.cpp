@@ -10,6 +10,7 @@
 #include <ranges>
 #include "gridfuncs.hpp"
 #include "guiapplication.hpp"
+#include "boardutils.hpp"
 #include <tuple>
 
 void SudokuGridCellRenderer::Draw(wxGrid &grid, wxGridCellAttr &attr, wxDC &dc,
@@ -97,24 +98,25 @@ std::string set_bit_indexes(uint16_t value)
 void SudokuFrame::OnLeftButton(wxListEvent &event)
 {
     auto itemIndex = event.GetIndex();
-    std::cout << "EVENT! " << itemIndex << std::endl;
-    // TODO: Use real types you dummy!
-    UpdateGrid(m_board, std::get<1>(m_methods[itemIndex]).get());
+    UpdateGrid(m_board, std::get<1>(m_methodResults[itemIndex]));
 }
 
 void SudokuFrame::OnRightButton(wxListEvent &event)
 {
     auto itemIndex = event.GetIndex();
-    ApplyMethod(itemIndex);
+    if (itemIndex != -1)
+    {
+        ApplyMethod(itemIndex);
+    }
 }
 
 void SudokuFrame::ApplyMethod(size_t methodIndex)
 {
-    std::cout << "Applying:" << std::get<0>(m_methods[methodIndex]) << std::endl;
-    // TODO: Use proper types
-    auto removableCandidates = std::get<1>(m_methods[methodIndex]).get();
-    for (size_t i = 0; i < 81; ++i) {
-        m_board[i] &= ~removableCandidates[i];
+    std::cout << "Applying:" << std::get<0>(m_methodResults[methodIndex]) << std::endl;
+    std::shared_ptr<sudokuBoard_t> removableCandidates = std::get<1>(m_methodResults[methodIndex]);
+    if (removableCandidates != NULL)
+    {
+        removeCandidates(m_board, removableCandidates);
     }
     UpdateGrid(m_board, NULL);
     UpdateMethods();
@@ -128,51 +130,42 @@ void SudokuFrame::OnDeselect(wxListEvent &event)
     UpdateGrid(m_board, NULL);
 }
 
-
 SudokuFrame::SudokuFrame() : wxFrame(NULL, wxID_ANY, "Sudoku Grid Example", wxDefaultPosition, wxSize(1000, 400))
 {
+    m_methods.push_back(std::make_shared<SinglesMethod>());
+    m_methods.push_back(std::make_shared<PairsMethod>());
+    m_methods.push_back(std::make_shared<TripletsMethod>());
+    m_methods.push_back(std::make_shared<PointingMethod>());
+    m_methods.push_back(std::make_shared<HiddenSingleMethod>());
+    m_methods.push_back(std::make_shared<ValueOnlyInOneBoxMethod>());
+    m_methods.push_back(std::make_shared<XWingMethod>());
+    m_methods.push_back(std::make_shared<XYWingMethod>());
+    const auto forcingChain2 = std::make_shared<ForcingChain2Method>(m_methods);
+    const auto forcingChain3 = std::make_shared<ForcingChain3Method>(m_methods);
+    m_methods.push_back(forcingChain2);
+    m_methods.push_back(forcingChain3);
+    m_methods.push_back(std::make_shared<ForcingChainMethod>());
+    // m_methods.push_back(std::make_shared<NishioMethod>());
+
+    m_board = std::make_shared<sudokuBoard_t>();
+
     CreateSudokuGrid();
     CreateMethodList();
     SetLayout();
 
-    std::string boardInput = "801000000"
-                                "250070090"
-                                "040008026"
-                                "007805013"
-                                "005043007"
-                                "003790004"
-                                "090407062"
-                                "100586079"
-                                "064012000";
+    std::string sudokudata = "030006012800020075010700608000100020080090007760002500079018000324005080100000000,537986412896421375412753698945167823283594167761832549679318254324675981158249736";
 
-    // TODO: Add test boards that requires more than naked singles
-    printf("Board length: %zu, (%s)\n", boardInput.length(), boardInput.c_str());
-
-    // TODO: Error check that the input is 81 characters
-    uint16_t board[81];
-
-    int i = 0;
-    for (const char &c : boardInput)
-    {
-        if (c == '0')
-        {
-            m_board[i] = 0x1ff;
-        }
-        else
-        {
-            m_board[i] = 1 << (std::stoi(std::string(1, c)) - 1);
-        }
-        i++;
-    }
+    std::string puzzle = sudokudata.substr(0, 81);
+    std::string solution = sudokudata.substr(82, 81);
+    csvRowToBoard(puzzle, m_board);
 
     UpdateGrid(m_board, NULL);
     UpdateMethods();
 }
 
-
 SudokuFrame::~SudokuFrame()
 {
-    // TODO: Clean up resources!!!
+    // TODO
 }
 
 void SudokuFrame::CreateSudokuGrid()
@@ -193,18 +186,21 @@ void SudokuFrame::CreateSudokuGrid()
     m_grid->SetCellTextColour(0, 0, *wxRED);
 }
 
-void SudokuFrame::UpdateGrid(const uint16_t *board, const uint16_t *updates)
+void SudokuFrame::UpdateGrid(const std::shared_ptr<sudokuBoard_t> board,
+                             const std::shared_ptr<sudokuBoard_t> updates)
 {
     for (int r = 0; r < m_gridsize; ++r)
     {
         for (int c = 0; c < m_gridsize; ++c)
         {
             m_grid->SetCellAlignment(r, c, wxALIGN_CENTRE, wxALIGN_CENTRE);
-            if (updates) {
-                m_grid->SetCellValue(r, c, wxString::Format("%s,%s", set_bit_indexes(board[r * 9 + c]), set_bit_indexes(updates[r * 9 + c])));
+            if (updates)
+            {
+                m_grid->SetCellValue(r, c, wxString::Format("%s,%s", set_bit_indexes(board[r][c]), set_bit_indexes(updates[r][c])));
             }
-            else{
-                m_grid->SetCellValue(r, c, wxString::Format("%s", set_bit_indexes(board[r * 9 + c])));
+            else
+            {
+                m_grid->SetCellValue(r, c, wxString::Format("%s", set_bit_indexes(board[r][c])));
             }
             m_grid->SetCellBackgroundColour(r, c, *wxWHITE);
             m_grid->SetCellTextColour(r, c, *wxBLACK);
@@ -215,7 +211,7 @@ void SudokuFrame::UpdateGrid(const uint16_t *board, const uint16_t *updates)
 
 void SudokuFrame::CreateMethodList()
 {
-    m_methodList = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxSize(400, 400), wxLC_LIST | wxLC_SINGLE_SEL);
+    m_methodList = new wxListCtrl(this, wxID_ANY, wxDefaultPosition, wxSize(600, 600), wxLC_LIST | wxLC_SINGLE_SEL);
     m_methodList->Bind(wxEVT_LIST_ITEM_SELECTED, &SudokuFrame::OnLeftButton, this);
     m_methodList->Bind(wxEVT_LIST_ITEM_DESELECTED, &SudokuFrame::OnDeselect, this);
     m_methodList->Bind(wxEVT_LIST_ITEM_RIGHT_CLICK, &SudokuFrame::OnRightButton, this);
@@ -224,26 +220,41 @@ void SudokuFrame::CreateMethodList()
 
 void SudokuFrame::UpdateMethods()
 {
-    m_methods.clear();
+    m_methodResults.clear();
     m_methodList->ClearAll();
 
-    std::shared_ptr<uint16_t[81]> candidates = std::make_shared<uint16_t[81]>();
-    bool hasRemovableCandidates = getRemovableCellValuesFromSingles(m_board, candidates);
-    std::cout << hasRemovableCandidates << std::endl;
+    std::shared_ptr<sudokuBoard_t> candidates = std::make_shared<sudokuBoard_t>();
 
-    if (hasRemovableCandidates)
+    const int maxResults = 10;
+    for (const auto &method : m_methods)
     {
-        m_methods.push_back(std::make_tuple("RemoveCandidatesFromSingles", candidates));
+        if (m_methodResults.size() >= maxResults)
+        {
+            break;
+        }
+        std::cout << "Running method: " << method->GetDescription() << std::endl;
+        auto result = method->GetResults(m_board);
+        for (auto candidates : result)
+        {
+            if (m_methodResults.size() < maxResults)
+            {
+                m_methodResults.push_back(std::make_tuple(method->GetDescription(), candidates));
+            }
+        }
+    }
+
+    if (m_methodResults.size() == 0)
+    {
+        m_methodResults.push_back(std::make_tuple("No more methods available", candidates));
     }
 
     size_t i = 0;
-    for (const auto &method : m_methods)
+    for (const auto &result : m_methodResults)
     {
-        m_methodList->InsertItem(i, std::get<0>(method));
+        m_methodList->InsertItem(i, std::get<0>(result));
         ++i;
     }
 }
-
 
 void SudokuFrame::SetLayout()
 {
@@ -259,6 +270,7 @@ public:
     virtual bool OnInit()
     {
         SudokuFrame *frame = new SudokuFrame();
+        frame->SetSize(800, 600);
         frame->Show();
         return true;
     }

@@ -7,44 +7,24 @@
 #include <sstream>
 #include <iostream>
 
-const size_t SUDOKU_BOARD_LENGTH = 81;
+const size_t SUDOKU_BOARD_ROWS = 9;
+const size_t SUDOKU_BOARD_COLS = 9;
+const size_t SUDOKU_BOARD_BOXS = 9;
+const size_t SUDOKU_BOARD_VALS = 9;
+const size_t SUDOKU_BOARD_CELLS = 81;
 
-typedef uint16_t sudokuBoard_t[SUDOKU_BOARD_LENGTH];
+typedef std::pair<uint16_t, uint16_t> boardCoordinate_t;
 
-bool cvsRowToBoard(std::string boardString, std::shared_ptr<sudokuBoard_t> board)
-{
-    int i = 0;
-    for (const char &c : boardString)
-    {
-        if (c == '0')
-        {
-            board[i] = 0x1ff;
+// TODO: Check if this hash is good enough
+namespace std {
+    template <>
+    struct hash<boardCoordinate_t> {
+        std::size_t operator()(const boardCoordinate_t& coord) const noexcept {
+            auto [a, b] = coord;
+            return std::hash<uint16_t>{}(a) ^ (std::hash<uint16_t>{}(b) << 1);
         }
-        else
-        {
-            board[i] = 1 << (std::stoi(std::string(1, c)) - 1);
-        }
-        ++i;
-    }
-    // TODO: Return false when fails
-    return true;
+    };
 }
 
-std::string boardToString(std::shared_ptr<sudokuBoard_t> board)
-{
-    std::stringstream ss;
+typedef uint16_t sudokuBoard_t[SUDOKU_BOARD_ROWS][SUDOKU_BOARD_COLS];
 
-    uint16_t* boardData = board.get();
-    for (size_t i = 0; i < SUDOKU_BOARD_LENGTH; ++i) {
-        if (__builtin_popcount(boardData[i]) != 1)
-        {
-            ss << "0";
-        }
-        else
-        {
-            ss << __builtin_ctz(boardData[i]) + 1;
-        }
-    }
-    // TODO: Return false when fails
-    return ss.str();
-}

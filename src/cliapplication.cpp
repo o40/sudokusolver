@@ -4,22 +4,35 @@
 
 #include "types.hpp"
 #include "method.hpp"
+#include "boardutils.hpp"
 #include <string>
 #include <iostream>
 #include <fstream>
 #include <memory>
 
-void printBoard(std::string board)
+struct PuzzleData {
+    std::shared_ptr<sudokuBoard_t> board;
+    std::string solution;
+};
+
+std::vector<std::shared_ptr<Method>> SetUpMethods()
 {
-    for (int i = 0; i < 81; i++)
-    {
-        if (i % 9 == 0)
-        {
-            std::cout << std::endl;
-        }
-        std::cout << board.at(i);
-    }
-    std::cout << std::endl;
+    std::vector<std::shared_ptr<Method>> methods;
+    methods.push_back(std::make_shared<SinglesMethod>());
+    methods.push_back(std::make_shared<HiddenSingleMethod>());
+    methods.push_back(std::make_shared<PairsMethod>());
+    methods.push_back(std::make_shared<TripletsMethod>());
+    methods.push_back(std::make_shared<PointingMethod>());
+    methods.push_back(std::make_shared<ValueOnlyInOneBoxMethod>());
+    methods.push_back(std::make_shared<XWingMethod>());
+    methods.push_back(std::make_shared<XYWingMethod>());
+    const auto forcingChain2 = std::make_shared<ForcingChain2Method>(methods);
+    const auto forcingChain3 = std::make_shared<ForcingChain3Method>(methods);
+    methods.push_back(std::make_shared<ForcingChainMethod>());
+    methods.push_back(forcingChain2);
+    methods.push_back(forcingChain3);
+    // methods.push_back(std::make_shared<NishioMethod>());
+    return methods;
 }
 
 int main(int argc, const char *argv[])
@@ -29,90 +42,65 @@ int main(int argc, const char *argv[])
         std::cout << "Supply a path to a csv or bin containing sudoku data" << std::endl;
     }
 
-    std::cout << "Reading: " << argv[1] << std::endl;
-
     std::string path = argv[1];
-
     std::ifstream file(path, std::ios::in);
 
-    std::string sudokudata;
+    std::vector<std::shared_ptr<Method>> methods = SetUpMethods();
+
+    std::vector<PuzzleData> puzzles;
+    std::string line;
+    while (std::getline(file, line))
+    {
+        if (line.length() == 163) {
+            PuzzleData puzzle;
+            puzzle.board = std::make_shared<sudokuBoard_t>();
+            csvRowToBoard(line.substr(0, 81), puzzle.board);
+            puzzle.solution = line.substr(82, 81);
+            puzzles.push_back(std::move(puzzle));
+        }
+    }
 
     unsigned int correctlySolved = 0;
     unsigned int incorrectlySolved = 0;
-
-    int i = 0;
-    while (file >> sudokudata)
+    #pragma omp parallel for reduction(+ : correctlySolved, incorrectlySolved)
+    for (int i = 0; i < puzzles.size(); ++i)
     {
-        if (sudokudata.length() != 163)
+        auto board = puzzles[i].board;
+
+        bool candidatesRemoved = true;
+        while (candidatesRemoved)
         {
-            std::cout << "skipping row: " << sudokudata << std::endl;
-            continue;
-        }
-        std::string puzzle = sudokudata.substr(0, 81);
-        std::string solution = sudokudata.substr(82, 81);
-        // std::cout << puzzle << std::endl;
-        // std::cout << solution << std::endl;
+            candidatesRemoved = false;
 
-        // printBoard(puzzle);
-
-        std::shared_ptr<sudokuBoard_t> board = std::make_shared<sudokuBoard_t>();
-        cvsRowToBoard(puzzle, board);
-
-        auto result = SinglesMethod::GetResults(board);
-        while (result.size() > 0)
-        {
-            std::shared_ptr<sudokuBoard_t> candidates = result[0];
-            for (size_t i = 0; i < SUDOKU_BOARD_LENGTH; ++i)
+            for (const auto &method : methods)
             {
-                board[i] &= ~candidates[i];
+                auto result = method->GetResults(board);
+                for (auto candidates : result)
+                {
+                    removeCandidates(board, candidates);
+                    candidatesRemoved = true;
+                }
+                if (candidatesRemoved)
+                {
+                    break;
+                }
             }
-
-            // printBoard(boardToString(board));
-
-            result = SinglesMethod::GetResults(board);
         }
 
-        // std::cout << boardToString(board) << std::endl;
         std::string calculatedBoard = boardToString(board);
-        if (calculatedBoard.compare(solution) == 0)
+        if (calculatedBoard.compare(puzzles[i].solution) == 0)
         {
-            // std::cout << "Successfully solved" << std::endl;
             correctlySolved++;
         }
         else
         {
             incorrectlySolved++;
-            /* std::cout << "Solve failed" << std::endl;
-            std::cout << "Solution:" << solution << std::endl;
-            std::cout << "Calculat:" << calculatedBoard << std::endl; */
-        }
-        ++i;
-        if (i % 10000 == 0)
-        {
-            std::cout << i << std::endl;
-        }
-        if ( i > 10000) 
-        {
-            break;
+            std::cout << boardToString(puzzles[i].board) << "," << puzzles[i].solution << std::endl;
         }
     }
     std::cout << "Correct:   " << correctlySolved << std::endl;
     std::cout << "Incorrect: " << incorrectlySolved << std::endl;
-    std::cout << "Percentage: " <<  ((float)correctlySolved / (incorrectlySolved + correctlySolved)) * 100 << std::endl;
+    std::cout << "Percentage: " << ((float)correctlySolved / (incorrectlySolved + correctlySolved)) * 100 << std::endl;
 
     return 0;
-
-    /* printf("Board length: %zu, (%s)\n", boardInput.length(),  boardInput.c_str());
-
-    // TODO: Error check that the input is 81 characters
-    uint16_t board[81];
-
-    int i = 0;
-    for (const char& c: boardInput)
-    {
-        board[i] = std::stoi(std::string(1, c));
-        i++;
-    }
-
-    return 0; */
 }

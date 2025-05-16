@@ -28,7 +28,8 @@ TEST(GridTests, SameRowCheck)
     }
 }
 
-TEST(GridTests, SameBlockTest)
+// TODO: Refactor test since the board now uses row/col indexing
+TEST(GridTests, sameBoxTest)
 {
     // Defining expected cell indexes for each sudoku block
     std::vector<int> a = {0, 1, 2, 9, 10, 11, 18, 19, 20};
@@ -53,7 +54,11 @@ TEST(GridTests, SameBlockTest)
                 {
                     for (int b : allCells[j])
                     {
-                        ASSERT_TRUE(sameBlock(a, b));
+                        const int arow = a / 9;
+                        const int acol = a % 9;
+                        const int brow = b / 9;
+                        const int bcol = b % 9;
+                        ASSERT_TRUE(sameBox(arow, acol, brow, bcol));
                     }
                 }
             }
@@ -63,10 +68,57 @@ TEST(GridTests, SameBlockTest)
                 {
                     for (int b : allCells[j])
                     {
-                        ASSERT_FALSE(sameBlock(a, b)) << a << "==" << b;
+                        const int arow = a / 9;
+                        const int acol = a % 9;
+                        const int brow = b / 9;
+                        const int bcol = b % 9;
+                        ASSERT_FALSE(sameBox(arow, acol, brow, bcol)) << a << "==" << b;
                     }
                 }
             }
         }
     }
+}
+
+TEST(GridTests, TestBoxIndexAndCellIndexToBoardIndex)
+{
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 0), 0);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 1), 1);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 2), 2);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 3), 9);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 4), 10);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 5), 11);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 6), 18);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 7), 19);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(0, 8), 20);
+
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 0), 3);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 1), 4);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 2), 5);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 3), 12);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 4), 13);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 5), 14);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 6), 21);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 7), 22);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(1, 8), 23);
+
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 0), 27);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 1), 28);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 2), 29);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 3), 36);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 4), 37);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 5), 38);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 6), 45);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 7), 46);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(3, 8), 47);
+
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 0), 60);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 1), 61);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 2), 62);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 3), 69);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 4), 70);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 5), 71);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 6), 78);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 7), 79);
+    ASSERT_EQ(boxIndexAndCellIndexToBoardIndex(8, 8), 80);
 }
