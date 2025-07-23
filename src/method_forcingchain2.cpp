@@ -97,6 +97,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain2Method::GetResults(cons
             if (candidateFound)
             {
                 results.push_back(removableCandidates);
+                return results;
             }
         }
     }

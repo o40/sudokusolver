@@ -26,9 +26,9 @@ std::vector<std::shared_ptr<Method>> SetUpMethods()
     methods.push_back(std::make_shared<ValueOnlyInOneBoxMethod>());
     methods.push_back(std::make_shared<XWingMethod>());
     methods.push_back(std::make_shared<XYWingMethod>());
+    methods.push_back(std::make_shared<ForcingChainMethod>());
     const auto forcingChain2 = std::make_shared<ForcingChain2Method>(methods);
     const auto forcingChain3 = std::make_shared<ForcingChain3Method>(methods);
-    methods.push_back(std::make_shared<ForcingChainMethod>());
     methods.push_back(forcingChain2);
     methods.push_back(forcingChain3);
     // methods.push_back(std::make_shared<NishioMethod>());
