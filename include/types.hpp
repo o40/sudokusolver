@@ -26,5 +26,11 @@ namespace std {
     };
 }
 
-typedef uint16_t sudokuBoard_t[SUDOKU_BOARD_ROWS][SUDOKU_BOARD_COLS];
+struct Cell
+{
+    uint16_t candidates;
+    bool finalized;
+};
+
+typedef Cell sudokuBoard_t[SUDOKU_BOARD_ROWS][SUDOKU_BOARD_COLS];
 

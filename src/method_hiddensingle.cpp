@@ -5,7 +5,7 @@ bool HiddenSingleMethod::UniqueInGroup(uint16_t row, uint16_t col, uint16_t val,
     bool foundOther = false;
     for (const auto &[neighborRow, neighborCol] : m_neighbors.GetNeighbors({row, col}, group))
     {
-        if (board[neighborRow][neighborCol] & val)
+        if (board[neighborRow][neighborCol].candidates & val)
         {
             return false;
         }
@@ -21,17 +21,21 @@ std::vector<std::shared_ptr<sudokuBoard_t>> HiddenSingleMethod::GetResults(const
     {
         for (int col = 0; col < SUDOKU_BOARD_COLS; col++)
         {
+            if (board[row][col].finalized)
+            {
+                continue;
+            }
             for (uint16_t bitShift = 0; bitShift < 9; bitShift++)
             {
                 const auto val = 1 << bitShift;
 
-                if (!(board[row][col] & val))
+                if (!(board[row][col].candidates & val))
                 {
                     continue;
                 }
 
                 // This case is already handled
-                if (board[row][col] == val)
+                if (board[row][col].candidates == val)
                 {
                     continue;
                 }
@@ -56,12 +60,12 @@ std::vector<std::shared_ptr<sudokuBoard_t>> HiddenSingleMethod::GetResults(const
                 if (uniqueInRow || uniqueInCol || uniqueInBox)
                 {
                     std::shared_ptr<sudokuBoard_t> removableCandidates = std::make_shared<sudokuBoard_t>();
-                    removableCandidates[row][col] = board[row][col] & ~val;
+                    removableCandidates[row][col].candidates = board[row][col].candidates & ~val;
                     for (const auto &[neighborRow, neighborCol] : m_neighbors.GetNeighbors({row, col}, Neighbors::ALL))
                     {
-                        if (board[neighborRow][neighborCol] & val)
+                        if (board[neighborRow][neighborCol].candidates & val)
                         {
-                            removableCandidates[neighborRow][neighborCol] = val;
+                            removableCandidates[neighborRow][neighborCol].candidates = val;
                         }
                     }
 

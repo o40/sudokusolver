@@ -19,12 +19,16 @@ std::vector<std::shared_ptr<sudokuBoard_t>> NishioMethod::GetResults(const std::
     {
         for (int row = 0; row < SUDOKU_BOARD_ROWS; ++row)
         {
-            if (__builtin_popcount(board[row][col]) != 2)
+            if (board[row][col].finalized)
+            {
+                continue;
+            }
+            if (__builtin_popcount(board[row][col].candidates) != 2)
             {
                 continue;
             }
             // Get the two candidate masks
-            const uint16_t cellValue = board[row][col];
+            const uint16_t cellValue = board[row][col].candidates;
             const uint16_t lowerBit = cellValue & -cellValue;
             const uint16_t upperBit = 1 << (31 - __builtin_clz(cellValue));
 
@@ -35,8 +39,8 @@ std::vector<std::shared_ptr<sudokuBoard_t>> NishioMethod::GetResults(const std::
             std::copy(&board[0][0], &board[0][0] + 81, &lowerBoard[0][0]);
             std::copy(&board[0][0], &board[0][0] + 81, &upperBoard[0][0]);
 
-            lowerBoard[row][col] -= upperBit;
-            upperBoard[row][col] -= lowerBit;
+            lowerBoard[row][col].candidates -= upperBit;
+            upperBoard[row][col].candidates -= lowerBit;
 
             {
                 bool candidatesRemoved = true;
@@ -83,7 +87,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> NishioMethod::GetResults(const std::
                 {
                     for (int colb = 0; colb < SUDOKU_BOARD_COLS; ++colb)
                     {
-                        removableCandidates[rowb][colb] = board[rowb][colb] ^ upperBoard[rowb][colb];
+                        removableCandidates[rowb][colb].candidates = board[rowb][colb].candidates ^ upperBoard[rowb][colb].candidates;
                     }
                 }
                 results.push_back(removableCandidates);
@@ -95,7 +99,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> NishioMethod::GetResults(const std::
                 {
                     for (int colb = 0; colb < SUDOKU_BOARD_COLS; ++colb)
                     {
-                        removableCandidates[rowb][colb] = board[rowb][colb] ^ lowerBoard[rowb][colb];
+                        removableCandidates[rowb][colb].candidates = board[rowb][colb].candidates ^ lowerBoard[rowb][colb].candidates;
                     }
                 }
                 results.push_back(removableCandidates);

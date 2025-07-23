@@ -153,7 +153,7 @@ SudokuFrame::SudokuFrame() : wxFrame(NULL, wxID_ANY, "Sudoku Grid Example", wxDe
     CreateMethodList();
     SetLayout();
 
-    std::string sudokudata = "030006012800020075010700608000100020080090007760002500079018000324005080100000000,537986412896421375412753698945167823283594167761832549679318254324675981158249736";
+    std::string sudokudata = "060050020095002600027006085750603240943000056206540007034700500002035000509064000,861457923495382671327196485758613249943278156216549837634721598182935764579864312";
 
     std::string puzzle = sudokudata.substr(0, 81);
     std::string solution = sudokudata.substr(82, 81);
@@ -196,11 +196,11 @@ void SudokuFrame::UpdateGrid(const std::shared_ptr<sudokuBoard_t> board,
             m_grid->SetCellAlignment(r, c, wxALIGN_CENTRE, wxALIGN_CENTRE);
             if (updates)
             {
-                m_grid->SetCellValue(r, c, wxString::Format("%s,%s", set_bit_indexes(board[r][c]), set_bit_indexes(updates[r][c])));
+                m_grid->SetCellValue(r, c, wxString::Format("%s,%s", set_bit_indexes(board[r][c].candidates), set_bit_indexes(updates[r][c].candidates)));
             }
             else
             {
-                m_grid->SetCellValue(r, c, wxString::Format("%s", set_bit_indexes(board[r][c])));
+                m_grid->SetCellValue(r, c, wxString::Format("%s", set_bit_indexes(board[r][c].candidates)));
             }
             m_grid->SetCellBackgroundColour(r, c, *wxWHITE);
             m_grid->SetCellTextColour(r, c, *wxBLACK);

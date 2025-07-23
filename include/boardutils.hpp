@@ -13,7 +13,7 @@ inline void removeCandidates(std::shared_ptr<sudokuBoard_t> board, const std::sh
     {
         for (int col = 0; col < SUDOKU_BOARD_COLS; ++col)
         {
-            board[row][col] &= ~candidates[row][col];
+            board[row][col].candidates &= ~candidates[row][col].candidates;
         }
     }
 }
@@ -28,11 +28,13 @@ inline bool csvRowToBoard(std::string boardString, std::shared_ptr<sudokuBoard_t
 
         if (c == '0')
         {
-            board[row][col] = 0x1ff;
+            board[row][col].candidates = 0x1ff;
+            board[row][col].finalized = false;
         }
         else
         {
-            board[row][col] = 1 << (std::stoi(std::string(1, c)) - 1);
+            board[row][col].candidates = 1 << (std::stoi(std::string(1, c)) - 1);
+            board[row][col].finalized = false;
         }
         ++i;
     }
@@ -48,13 +50,13 @@ inline std::string boardToString(std::shared_ptr<sudokuBoard_t> board)
     {
         for (size_t col = 0; col < SUDOKU_BOARD_COLS; ++col)
         {
-            if (__builtin_popcount(board[row][col]) != 1)
+            if (__builtin_popcount(board[row][col].candidates) != 1)
             {
                 ss << "0";
             }
             else
             {
-                ss << __builtin_ctz(board[row][col]) + 1;
+                ss << __builtin_ctz(board[row][col].candidates) + 1;
             }
         }
     }
@@ -67,7 +69,7 @@ inline void printBoard(std::shared_ptr<sudokuBoard_t> board)
     {
         for (int col = 0; col < SUDOKU_BOARD_COLS; ++col)
         {
-            std::cout << "[" << row << "][" << col << "]: " << std::bitset<16>(board[row][col]) << std::endl;
+            std::cout << "[" << row << "][" << col << "]: " << std::bitset<16>(board[row][col].candidates) << std::endl;
         }
     }
 }
@@ -79,7 +81,7 @@ inline bool isSolved(std::shared_ptr<sudokuBoard_t> board)
     {
         for (int col = 0; col < SUDOKU_BOARD_COLS; ++col)
         {
-            if (__builtin_popcount(board[row][col]) != 1) {
+            if (__builtin_popcount(board[row][col].candidates) != 1) {
                 return false;
             }
         }

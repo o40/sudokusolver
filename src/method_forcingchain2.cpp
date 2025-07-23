@@ -15,12 +15,16 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain2Method::GetResults(cons
     {
         for (int row = 0; row < SUDOKU_BOARD_ROWS; ++row)
         {
-            if (__builtin_popcount(board[row][col]) != 2)
+            if (board[row][col].finalized)
+            {
+                continue;
+            }
+            if (__builtin_popcount(board[row][col].candidates) != 2)
             {
                 continue;
             }
             // Get the two candidate masks
-            const uint16_t cellValue = board[row][col];
+            const uint16_t cellValue = board[row][col].candidates;
             const uint16_t lowerBit = cellValue & -cellValue;
             const uint16_t upperBit = 1 << (31 - __builtin_clz(cellValue));
 
@@ -31,8 +35,8 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain2Method::GetResults(cons
             std::copy(&board[0][0], &board[0][0] + 81, &lowerBoard[0][0]);
             std::copy(&board[0][0], &board[0][0] + 81, &upperBoard[0][0]);
 
-            lowerBoard[row][col] -= upperBit;
-            upperBoard[row][col] -= lowerBit;
+            lowerBoard[row][col].candidates -= upperBit;
+            upperBoard[row][col].candidates -= lowerBit;
 
             {
                 bool candidatesRemoved = true;
@@ -83,12 +87,12 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain2Method::GetResults(cons
                 {
                     for (int rowb = 0; rowb < SUDOKU_BOARD_ROWS; ++rowb)
                     {
-                        if (board[rowb][colb] & val)
+                        if (board[rowb][colb].candidates & val)
                         {
-                            if (!(lowerBoard[rowb][colb] & val) && !(upperBoard[rowb][colb] & val))
+                            if (!(lowerBoard[rowb][colb].candidates & val) && !(upperBoard[rowb][colb].candidates & val))
                             {
                                 candidateFound = true;
-                                removableCandidates[rowb][colb] |= val;
+                                removableCandidates[rowb][colb].candidates |= val;
                             }
                         }
                     }

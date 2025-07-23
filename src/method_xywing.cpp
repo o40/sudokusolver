@@ -15,7 +15,11 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XYWingMethod::GetResults(const std::
     {
         for (int col = 0; col < SUDOKU_BOARD_COLS; ++col)
         {
-            if (__builtin_popcount(board[row][col]) == 2)
+            if (board[row][col].finalized)
+            {
+                continue;
+            }
+            if (__builtin_popcount(board[row][col].candidates) == 2)
             {
                 twoCandidateCells.push_back({row, col});
             }
@@ -25,7 +29,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XYWingMethod::GetResults(const std::
     for (const auto &[cellRow, cellCol] : twoCandidateCells)
     {
         // Get the two bit indexes for the cell
-        const uint16_t cellValue = board[cellRow][cellCol];
+        const uint16_t cellValue = board[cellRow][cellCol].candidates;
         const uint16_t lowerBit = cellValue & -cellValue;
 
         // __builtin_clz promoting to 32 bit
@@ -36,7 +40,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XYWingMethod::GetResults(const std::
         std::vector<std::pair<int, int>> sameLowerDigit;
         for (const auto &[cellRowA, cellColA] : twoCandidateCells)
         {
-            const auto comparisonCellValue = board[cellRowA][cellColA];
+            const auto comparisonCellValue = board[cellRowA][cellColA].candidates;
             const bool hasBitSet = lowerBit & comparisonCellValue;
             if (!hasBitSet)
                 continue;
@@ -57,7 +61,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XYWingMethod::GetResults(const std::
         std::vector<std::pair<int, int>> sameUpperDigit;
         for (const auto &[cellRowA, cellColA] : twoCandidateCells)
         {
-            const auto comparisonCellValue = board[cellRowA][cellColA];
+            const auto comparisonCellValue = board[cellRowA][cellColA].candidates;
             const bool hasBitSet = upperBit & comparisonCellValue;
             if (!hasBitSet)
                 continue;
@@ -85,8 +89,8 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XYWingMethod::GetResults(const std::
                 if (cellColA == cellColB && cellRowA == cellRowB)
                     continue;
 
-                const uint16_t valA = board[cellRowA][cellColA];
-                const uint16_t valB = board[cellRowB][cellColB];
+                const uint16_t valA = board[cellRowA][cellColA].candidates;
+                const uint16_t valB = board[cellRowB][cellColB].candidates;
                 const uint16_t thirdBitA = valA - lowerBit;
                 const uint16_t thirdBitB = valB - upperBit;
                 const bool hasCommonThirdBitSet = thirdBitA == thirdBitB;
@@ -100,7 +104,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XYWingMethod::GetResults(const std::
                 {
                     for (int col = 0; col < SUDOKU_BOARD_COLS; ++col)
                     {
-                        if (!(board[row][col] & thirdBitA)) continue;
+                        if (!(board[row][col].candidates & thirdBitA)) continue;
                         const bool isA = (row == cellRowA && col == cellColA);
                         const bool isB = (row == cellRowB && col == cellColB);
                         const bool canSeeA = (row == cellRowA || col == cellColA || sameBox(row, col, cellRowA, cellColA));
@@ -108,7 +112,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XYWingMethod::GetResults(const std::
                         if (canSeeA && canSeeB && !(isA || isB))
                         {
                             std::shared_ptr<sudokuBoard_t> removableCandidates = std::make_shared<sudokuBoard_t>();
-                            removableCandidates[row][col] = thirdBitA;
+                            removableCandidates[row][col].candidates = thirdBitA;
                             results.push_back(removableCandidates);
                         }
                     }

@@ -8,11 +8,11 @@ void ForcingChainMethod::FindSinglesInNeighbors(
 {
     for (const auto &[neighborRow, neighborCol] : m_neighbors.GetNeighbors({row, col}, Neighbors::ALL))
     {
-        uint16_t boardVal = board[neighborRow][neighborCol];
+        uint16_t boardVal = board[neighborRow][neighborCol].candidates;
         if (__builtin_popcount(boardVal) == 2 && (boardVal & val))
         {
-            board[neighborRow][neighborCol] -= val;
-            FindSinglesInNeighbors(neighborRow, neighborCol, board[neighborRow][neighborCol], board);
+            board[neighborRow][neighborCol].candidates -= val;
+            FindSinglesInNeighbors(neighborRow, neighborCol, board[neighborRow][neighborCol].candidates, board);
         }
     }
 }
@@ -25,12 +25,16 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChainMethod::GetResults(const
     {
         for (int row = 0; row < SUDOKU_BOARD_ROWS; ++row)
         {
-            if (__builtin_popcount(board[row][col]) != 2)
+            if (board[row][col].finalized)
+            {
+                continue;
+            }
+            if (__builtin_popcount(board[row][col].candidates) != 2)
             {
                 continue;
             }
             // Get the two candidate masks
-            const uint16_t cellValue = board[row][col];
+            const uint16_t cellValue = board[row][col].candidates;
             const uint16_t lowerBit = cellValue & -cellValue;
             const uint16_t upperBit = 1 << (31 - __builtin_clz(cellValue));
 
@@ -52,15 +56,15 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChainMethod::GetResults(const
             {
                 for (int rowb = 0; rowb < SUDOKU_BOARD_ROWS; ++rowb)
                 {
-                    if (__builtin_popcount(lowerBoard[rowb][colb]) != 1) continue;
-                    if (__builtin_popcount(upperBoard[rowb][colb]) != 1) continue;
-                    if (__builtin_popcount(board[rowb][colb]) == 1) continue;
-                    if (lowerBoard[rowb][colb] != upperBoard[rowb][colb]) continue;
+                    if (__builtin_popcount(lowerBoard[rowb][colb].candidates) != 1) continue;
+                    if (__builtin_popcount(upperBoard[rowb][colb].candidates) != 1) continue;
+                    if (__builtin_popcount(board[rowb][colb].candidates) == 1) continue;
+                    if (lowerBoard[rowb][colb].candidates != upperBoard[rowb][colb].candidates) continue;
                     if (row == rowb && col == colb) continue;
 
                     candidateFound = true;
                     // Exclude the bit that is not set
-                    result[rowb][colb] = board[rowb][colb] ^ lowerBoard[rowb][colb];
+                    result[rowb][colb].candidates = board[rowb][colb].candidates ^ lowerBoard[rowb][colb].candidates;
                 }
             }
 

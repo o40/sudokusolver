@@ -21,7 +21,11 @@ std::vector<std::shared_ptr<sudokuBoard_t>> PairsMethod::GetResults(const std::s
     {
         for (int col = 0; col < 9; col++)
         {
-            auto cellValue = board[row][col];
+            if (board[row][col].finalized)
+            {
+                continue;
+            }
+            auto cellValue = board[row][col].candidates;
             int bitsSet = __builtin_popcount(cellValue);
 
             if (bitsSet == 2)
@@ -45,10 +49,10 @@ std::vector<std::shared_ptr<sudokuBoard_t>> PairsMethod::GetResults(const std::s
 
                 for (int colIndex = 0; colIndex < 9; colIndex++)
                 {
-                    uint16_t cellValue = board[rowIndex][colIndex];
+                    uint16_t cellValue = board[rowIndex][colIndex].candidates;
                     if (cellValue != key && (cellValue & key))
                     {
-                        removableCandidates[rowIndex][colIndex] = key;
+                        removableCandidates[rowIndex][colIndex].candidates = key;
                         candidateFound = true;
                     }
                 }
@@ -71,11 +75,11 @@ std::vector<std::shared_ptr<sudokuBoard_t>> PairsMethod::GetResults(const std::s
 
                 for (int rowIndex = 0; rowIndex < 9; rowIndex++)
                 {
-                    auto cellValue = board[rowIndex][colIndex];
+                    auto cellValue = board[rowIndex][colIndex].candidates;
                     if (cellValue != key && (cellValue & key))
                     {
                         candidateFound = true;
-                        removableCandidates[rowIndex][colIndex] = key;
+                        removableCandidates[rowIndex][colIndex].candidates = key;
                     }
                 }
                 if (candidateFound)
@@ -100,11 +104,11 @@ std::vector<std::shared_ptr<sudokuBoard_t>> PairsMethod::GetResults(const std::s
                     // TODO: Refactor
                     const int row = boardIndex / 9;
                     const int col = boardIndex % 9;
-                    auto cellValue = board[row][col];
+                    auto cellValue = board[row][col].candidates;
                     if (cellValue != key && (cellValue & key))
                     {
                         candidateFound = true;
-                        removableCandidates[row][col] = key;
+                        removableCandidates[row][col].candidates = key;
                     }
                 }
                 if (candidateFound)

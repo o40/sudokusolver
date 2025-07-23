@@ -21,16 +21,21 @@ bool SinglesMethod::getRemovableCandidates(const std::shared_ptr<sudokuBoard_t> 
     {
         for (int col = 0; col < SUDOKU_BOARD_COLS; ++col)
         {
-            const auto val = board[row][col];
+            if (board[row][col].finalized)
+            {
+                continue;
+            }
+            const auto val = board[row][col].candidates;
             if (__builtin_popcount(val) == 1)
             {
                 const auto& neighbors = m_neighbors.GetNeighbors({row, col}, Neighbors::ALL);
                 for (const auto &[neighborRow, neighborCol] : neighbors)
                 {
-                    if (val & board[neighborRow][neighborCol])
+                    if (val & board[neighborRow][neighborCol].candidates)
                     {
-                        removableCellValues[neighborRow][neighborCol] |= val;
+                        removableCellValues[neighborRow][neighborCol].candidates |= val;
                         removedSingles = true;
+                        board[row][col].finalized = true;
                     }
                 }
             }

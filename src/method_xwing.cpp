@@ -18,7 +18,11 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XWingMethod::GetResults(const std::s
         {
             for (int row = 0; row < SUDOKU_BOARD_ROWS; ++row)
             {
-                if (board[row][col] & val)
+                if (board[row][col].finalized)
+                {
+                    continue;
+                }
+                if (board[row][col].candidates & val)
                 {
                     valuesInCol[col].emplace_back(row);
                 }
@@ -58,14 +62,14 @@ std::vector<std::shared_ptr<sudokuBoard_t>> XWingMethod::GetResults(const std::s
                         {
                             continue;
                         }
-                        if (board[rowa][col] & val)
+                        if (board[rowa][col].candidates & val)
                         {
-                            removableCandidates[rowa][col] = board[rowa][col] & val;
+                            removableCandidates[rowa][col].candidates = board[rowa][col].candidates & val;
                             add = true;
                         }
-                        if (board[rowb][col] & val)
+                        if (board[rowb][col].candidates & val)
                         {
-                            removableCandidates[rowb][col] = board[rowb][col] & val;
+                            removableCandidates[rowb][col].candidates = board[rowb][col].candidates & val;
                             add = true;
                         }
                     }

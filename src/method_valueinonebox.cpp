@@ -8,13 +8,13 @@ void createGroups(uint16_t colGroups[][9], uint16_t rowGroups[][9], const std::s
 {
     for (int i = 0; i < 9; i++)
     {
-        colGroups[0][i] = board[i][0] | board[i][1] | board[i][2];
-        colGroups[1][i] = board[i][3] | board[i][4] | board[i][5];
-        colGroups[2][i] = board[i][6] | board[i][7] | board[i][8];
+        colGroups[0][i] = board[i][0].candidates | board[i][1].candidates | board[i][2].candidates;
+        colGroups[1][i] = board[i][3].candidates | board[i][4].candidates | board[i][5].candidates;
+        colGroups[2][i] = board[i][6].candidates | board[i][7].candidates | board[i][8].candidates;
 
-        rowGroups[0][i] = board[0][i] | board[1][i] | board[2][i];
-        rowGroups[1][i] = board[3][i] | board[4][i] | board[5][i];
-        rowGroups[2][i] = board[6][i] | board[7][i] | board[8][i];
+        rowGroups[0][i] = board[0][i].candidates | board[1][i].candidates | board[2][i].candidates;
+        rowGroups[1][i] = board[3][i].candidates | board[4][i].candidates | board[5][i].candidates;
+        rowGroups[2][i] = board[6][i].candidates | board[7][i].candidates | board[8][i].candidates;
     }
 }
 
@@ -64,9 +64,9 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ValueOnlyInOneBoxMethod::GetResults(
                     {
                         continue;
                     }
-                    if (board[neighborRow][neighborCol] & val)
+                    if (board[neighborRow][neighborCol].candidates & val)
                     {
-                        removableCandidates[neighborRow][neighborCol] = val;
+                        removableCandidates[neighborRow][neighborCol].candidates = val;
                         candidateFound = true;
                     }
                 }
@@ -88,9 +88,9 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ValueOnlyInOneBoxMethod::GetResults(
                     {
                         continue;
                     }
-                    if (board[neighborRow][neighborCol] & val)
+                    if (board[neighborRow][neighborCol].candidates & val)
                     {
-                        removableCandidates[neighborRow][neighborCol] = val;
+                        removableCandidates[neighborRow][neighborCol].candidates = val;
                         candidateFound = true;
                     }
                 }

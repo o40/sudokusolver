@@ -10,17 +10,17 @@ std::vector<std::shared_ptr<sudokuBoard_t>> TripletsMethod::GetResults(const std
     {
         for (int i = 0; i < 7; ++i)
         {
-            if (__builtin_popcount(board[row][i]) == 1)
+            if (__builtin_popcount(board[row][i].candidates) == 1)
                 continue;
             for (int j = i + 1; j < 8; ++j)
             {
-                if (__builtin_popcount(board[row][j]) == 1)
+                if (__builtin_popcount(board[row][j].candidates) == 1)
                     continue;
                 for (int k = j + 1; k < 9; ++k)
                 {
-                    if (__builtin_popcount(board[row][k]) == 1)
+                    if (__builtin_popcount(board[row][k].candidates) == 1)
                         continue;
-                    const uint16_t commonBits = board[row][i] | board[row][j] | board[row][k];
+                    const uint16_t commonBits = board[row][i].candidates | board[row][j].candidates | board[row][k].candidates;
                     if (__builtin_popcount(commonBits) <= 3)
                     {
                         // These commonBits can be removed from all cells in this row
@@ -28,9 +28,9 @@ std::vector<std::shared_ptr<sudokuBoard_t>> TripletsMethod::GetResults(const std
                         bool candidateFound = false;
                         for (int col = 0; col < SUDOKU_BOARD_COLS; col++)
                         {
-                            if (board[row][col] & ~commonBits && board[row][col] & commonBits)
+                            if (board[row][col].candidates & ~commonBits && board[row][col].candidates & commonBits)
                             {
-                                removableCandidates[row][col] = board[row][col] & commonBits;
+                                removableCandidates[row][col].candidates = board[row][col].candidates & commonBits;
                                 candidateFound = true;
                             }
                         }
@@ -48,17 +48,17 @@ std::vector<std::shared_ptr<sudokuBoard_t>> TripletsMethod::GetResults(const std
     {
         for (int i = 0; i < 7; ++i)
         {
-            if (__builtin_popcount(board[i][col]) == 1)
+            if (__builtin_popcount(board[i][col].candidates) == 1)
                 continue;
             for (int j = i + 1; j < 8; ++j)
             {
-                if (__builtin_popcount(board[j][col]) == 1)
+                if (__builtin_popcount(board[j][col].candidates) == 1)
                     continue;
                 for (int k = j + 1; k < 9; ++k)
                 {
-                    if (__builtin_popcount(board[k][col]) == 1)
+                    if (__builtin_popcount(board[k][col].candidates) == 1)
                         continue;
-                    const uint16_t commonBits = board[i][col] | board[j][col] | board[k][col];
+                    const uint16_t commonBits = board[i][col].candidates | board[j][col].candidates | board[k][col].candidates;
                     if (__builtin_popcount(commonBits) <= 3)
                     {
                         // These commonBits can be removed from all cells in this row
@@ -66,9 +66,9 @@ std::vector<std::shared_ptr<sudokuBoard_t>> TripletsMethod::GetResults(const std
                         bool candidateFound = false;
                         for (int row = 0; row < SUDOKU_BOARD_COLS; row++)
                         {
-                            if (board[row][col] & ~commonBits && board[row][col] & commonBits)
+                            if (board[row][col].candidates & ~commonBits && board[row][col].candidates & commonBits)
                             {
-                                removableCandidates[row][col] = board[row][col] & commonBits;
+                                removableCandidates[row][col].candidates = board[row][col].candidates & commonBits;
                                 candidateFound = true;
                             }
                         }
@@ -95,13 +95,13 @@ std::vector<std::shared_ptr<sudokuBoard_t>> TripletsMethod::GetResults(const std
                     const boardCoordinate_t coordi = boxIndexAndCellIndexToBoardCoord(box, i);
                     const boardCoordinate_t coordj = boxIndexAndCellIndexToBoardCoord(box, j);
                     const boardCoordinate_t coordk = boxIndexAndCellIndexToBoardCoord(box, k);
-                    if (__builtin_popcount(board[coordi.first][coordi.second]) == 1)
+                    if (__builtin_popcount(board[coordi.first][coordi.second].candidates) == 1)
                         continue;
-                    if (__builtin_popcount(board[coordj.first][coordj.second]) == 1)
+                    if (__builtin_popcount(board[coordj.first][coordj.second].candidates) == 1)
                         continue;
-                    if (__builtin_popcount(board[coordk.first][coordk.second]) == 1)
+                    if (__builtin_popcount(board[coordk.first][coordk.second].candidates) == 1)
                         continue;
-                    const uint16_t commonBits = board[coordi.first][coordi.second] | board[coordj.first][coordj.second] | board[coordk.first][coordk.second];
+                    const uint16_t commonBits = board[coordi.first][coordi.second].candidates | board[coordj.first][coordj.second].candidates | board[coordk.first][coordk.second].candidates;
                     if (__builtin_popcount(commonBits) <= 3)
                     {
                         // These commonBits can be removed from all cells in this box
@@ -112,9 +112,9 @@ std::vector<std::shared_ptr<sudokuBoard_t>> TripletsMethod::GetResults(const std
                             const auto coord = boxIndexAndCellIndexToBoardCoord(box, cell);
                             const auto row = coord.first;
                             const auto col = coord.second;
-                            if (board[row][col] & ~commonBits && board[row][col] & commonBits)
+                            if (board[row][col].candidates & ~commonBits && board[row][col].candidates & commonBits)
                             {
-                                removableCandidates[row][col] = board[row][col] & commonBits;
+                                removableCandidates[row][col].candidates = board[row][col].candidates & commonBits;
                                 candidateFound = true;
                             }
                         }

@@ -19,7 +19,11 @@ std::vector<std::shared_ptr<sudokuBoard_t>> PointingMethod::GetResults(const std
                 const auto cellIndex = boxIndexAndCellIndexToBoardIndex(box, boxCell);
                 const int row = cellIndex / 9;
                 const int col = cellIndex % 9;
-                const uint16_t cellValue = board[row][col];
+                if (board[row][col].finalized)
+                {
+                    continue;
+                }
+                const uint16_t cellValue = board[row][col].candidates;
 
                 // Value exists, but is not the only one
                 if (cellValue & bitVal)
@@ -41,10 +45,10 @@ std::vector<std::shared_ptr<sudokuBoard_t>> PointingMethod::GetResults(const std
                 {
                     const uint16_t bitVal = 1 << val;
                     if (!sameBox(refrow, refcol, row, refcol) 
-                        && (bitVal & board[row][refcol])
-                        && (bitVal != board[row][refcol]))
+                        && (bitVal & board[row][refcol].candidates)
+                        && (bitVal != board[row][refcol].candidates))
                     {
-                        result[row][refcol] = bitVal;
+                        result[row][refcol].candidates = bitVal;
                         candidateAdded = true;
                     }
                 }
@@ -65,9 +69,9 @@ std::vector<std::shared_ptr<sudokuBoard_t>> PointingMethod::GetResults(const std
                 for (int col = 0; col < 9; col++)
                 {
                     const uint16_t bitVal = 1 << val;
-                    if (!sameBox(refrow, col, refrow, refcol) && (board[refrow][col] & bitVal) && (board[refrow][col] != bitVal))
+                    if (!sameBox(refrow, col, refrow, refcol) && (board[refrow][col].candidates & bitVal) && (board[refrow][col].candidates != bitVal))
                     {
-                        result[refrow][col] = bitVal;
+                        result[refrow][col].candidates = bitVal;
                         candidateAdded = true;
                     }
                 }

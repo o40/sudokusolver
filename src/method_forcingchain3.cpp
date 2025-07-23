@@ -18,11 +18,15 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain3Method::GetResults(cons
             std::vector<int> setBitIndex;
             for (int row = 0; row < SUDOKU_BOARD_ROWS; ++row)
             {
+                if (board[row][col].finalized)
+                {
+                    continue;
+                }
                 if (setBitIndex.size() > 2)
                 {
                     break;
                 }
-                if (board[row][col] & bitVal)
+                if (board[row][col].candidates & bitVal)
                 {
                     setBitIndex.push_back(row);
                 }
@@ -33,8 +37,8 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain3Method::GetResults(cons
                 std::shared_ptr<sudokuBoard_t> boardB = std::make_shared<sudokuBoard_t>();
                 std::copy(&board[0][0], &board[0][0] + 81, &boardA[0][0]);
                 std::copy(&board[0][0], &board[0][0] + 81, &boardB[0][0]);
-                boardA[setBitIndex[0]][col] = bitVal;
-                boardB[setBitIndex[1]][col] = bitVal;
+                boardA[setBitIndex[0]][col].candidates = bitVal;
+                boardB[setBitIndex[1]][col].candidates = bitVal;
 
                 {
                     bool candidatesRemoved = true;
@@ -85,12 +89,12 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain3Method::GetResults(cons
                     {
                         for (int rowb = 0; rowb < SUDOKU_BOARD_ROWS; ++rowb)
                         {
-                            if (board[rowb][colb] & val)
+                            if (board[rowb][colb].candidates & val)
                             {
-                                if (!(boardA[rowb][colb] & val) && !(boardB[rowb][colb] & val))
+                                if (!(boardA[rowb][colb].candidates & val) && !(boardB[rowb][colb].candidates & val))
                                 {
                                     candidateFound = true;
-                                    removableCandidates[rowb][colb] |= val;
+                                    removableCandidates[rowb][colb].candidates |= val;
                                 }
                             }
                         }
@@ -114,7 +118,7 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain3Method::GetResults(cons
                 {
                     break;
                 }
-                if (board[row][col] & bitVal)
+                if (board[row][col].candidates & bitVal)
                 {
                     setBitIndex.push_back(col);
                 }
@@ -125,8 +129,8 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain3Method::GetResults(cons
                 std::shared_ptr<sudokuBoard_t> boardB = std::make_shared<sudokuBoard_t>();
                 std::copy(&board[0][0], &board[0][0] + 81, &boardA[0][0]);
                 std::copy(&board[0][0], &board[0][0] + 81, &boardB[0][0]);
-                boardA[row][setBitIndex[0]] = bitVal;
-                boardB[row][setBitIndex[1]] = bitVal;
+                boardA[row][setBitIndex[0]].candidates = bitVal;
+                boardB[row][setBitIndex[1]].candidates = bitVal;
 
                 {
                     bool candidatesRemoved = true;
@@ -177,12 +181,12 @@ std::vector<std::shared_ptr<sudokuBoard_t>> ForcingChain3Method::GetResults(cons
                     {
                         for (int rowb = 0; rowb < SUDOKU_BOARD_ROWS; ++rowb)
                         {
-                            if (board[rowb][colb] & val)
+                            if (board[rowb][colb].candidates & val)
                             {
-                                if (!(boardA[rowb][colb] & val) && !(boardB[rowb][colb] & val))
+                                if (!(boardA[rowb][colb].candidates & val) && !(boardB[rowb][colb].candidates & val))
                                 {
                                     candidateFound = true;
-                                    removableCandidates[rowb][colb] |= val;
+                                    removableCandidates[rowb][colb].candidates |= val;
                                 }
                             }
                         }
