@@ -1,41 +1,34 @@
-# Introduction
+# C port of the solver
 
-This application is a sudoku solver which was created as an exercise to learn
-more about application performance. It takes a csv of sudoku boards and their
-solution, and then solved them using normal methods (no brute forcing or
-backtracking).
+I wanted to try to port the sudoku solver to C using Clause Sonnet 3.5 and it was fairly straight forward to do method by method. This C port does not include the GUI since I was more interested in performance and the actual process of porting something using AI.
 
-At the end I was able to solve the 9 million sudoku set available on kaggle
-in under 1 minute, except for two that have to involve guessing (?).
+There were a few minor hick-ups but over all the work flow felt nice.
+
+This version of the solver solves all but two from the 9000000 sudoku set available on kaggle. The remaining two seem to require guessing as a method which is not really something that I want to implement.
 
 https://www.kaggle.com/datasets/rohanrao/sudoku
 
-# Installation
-
-## Dependencies
-
-### Cmake
+The C port was a lot faster than the original application, and this is before I did any kind of optimization of the code.
 
 ```
-sudo apt install cmake
-```
-### WxWidgets
-
-```
-sudo apt install wx-common wx3.2-headers libwxgtk3.2-dev
-```
-
-# Running
-
-Run the application by feeding it a csv file with sudoku boards.
-
-The format is values row-wise, where 0 is no value. After the board
-the solution should be fed too, to check for correct solution.
-
-```
-000105007009000803000030200085062004100000000092007000807020509056004020000050006,234185967519276843678439251785962314163548792492317685847621539356794128921853476
+time ./solver ../data/sudoku_9mil.csv
+Correct: 8999998
+Incorrect: 2
+Percentage: 100.00%
+./solver ../data/sudoku_9mil.csv  255.48s user 1.37s system 2269% cpu 11.318 total
 ```
 
+## Build
+
 ```
-./sudokusolver_cli ../data/sudoku_9mil.csv
+mkdir build
+cmake -DCMAKE_BUILD_TYPE=Release ..
+make -j12
+```
+
+## Run
+
+```
+export OMP_NUM_THREADS=24
+./solver ../data/sudoku_9mil.csv
 ```
